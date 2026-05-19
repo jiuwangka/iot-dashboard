@@ -1,0 +1,28 @@
+# 忽略依赖文件夹（让 Docker 容器自己在第一阶段通过 npm ci 下载纯净的 Linux 依赖）
+node_modules
+npm-debug.log
+
+# 忽略本地的 Next.js 编译缓存
+.next
+out
+
+# 忽略本地的私密环境变量（防止本地的测试配置覆盖了 VPS 的生产配置）
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# 忽略版本控制及开发工具缓存
+.git
+.gitignore
+.vscode
+.idea
+
+# 忽略特定硬件工程目录（比如你底部的 KEIL UVISION PROJECT 没必要带进前端镜像）
+*KEIL*
+*.uvprojx
+*.uvoptx
+
+# 忽略说明文档
+README.md

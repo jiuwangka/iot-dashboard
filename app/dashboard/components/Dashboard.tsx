@@ -45,10 +45,11 @@ export default function Dashboard() {
         const sortedData = data.sort(
           (a, b) => new Date(a.time).getTime() - new Date(b.time).getTime(),
         );
-        setHistoryData(sortedData.slice(-30));
+        setHistoryData(sortedData);
 
-        if (realtimeData.length === 0 && sortedData.length > 0) {
-          setRealtimeData([sortedData[sortedData.length - 1]]);
+        // 如果是切换到实时模式，清空旧数据，只等待新的实时推送
+        if (viewMode === "realtime") {
+          setRealtimeData([]);
         }
       } catch (error) {
         console.error("历史数据获取失败:", error);
