@@ -6,32 +6,22 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const range = searchParams.get("range") || "24h";
 
-    // 配置不同时间区间的范围和数据聚合的跨度(为了返回约 30 条数据)
+    // 配置不同时间区间的范围和数据聚合的跨度
     const rangeConfig: Record<string, { interval: string; bin: string }> = {
-      "1m": { interval: "'1 minute'", bin: "'2 seconds'" },
-      "5m": { interval: "'5 minute'", bin: "'10 seconds'" },
-      "15m": { interval: "'15 minute'", bin: "'30 seconds'" },
-      "1h": { interval: "'1 hour'", bin: "'2 minute'" },
-      "3h": { interval: "'3 hour'", bin: "'6 minute'" },
-      "6h": { interval: "'6 hour'", bin: "'12 minute'" },
-      "12h": { interval: "'12 hour'", bin: "'24 minute'" },
-      "24h": { interval: "'24 hour'", bin: "'48 minute'" },
+      "1m": { interval: "'1 minute'", bin: "'4 seconds'" }, // 4秒上报一次，取原始数据
+      "5m": { interval: "'5 minutes'", bin: "'12 seconds'" }, // 每3个采样点聚合
+      "15m": { interval: "'15 minutes'", bin: "'32 seconds'" }, // 每8个采样点聚合
+      "1h": { interval: "'1 hour'", bin: "'2 minutes'" }, // 每120秒聚合
+      "3h": { interval: "'3 hours'", bin: "'6 minutes'" },
+      "6h": { interval: "'6 hours'", bin: "'12 minutes'" },
+      "12h": { interval: "'12 hours'", bin: "'24 minutes'" },
+      "24h": { interval: "'24 hours'", bin: "'48 minutes'" },
     };
 
     const config = rangeConfig[range] || rangeConfig["24h"];
-    const isShortRange = ["1m", "5m", "15m", "1h"].includes(range);
 
-    // 混合方案：短时间范围查询原始数据，长时间范围查询聚合数据
-    const sql = isShortRange
-      ? `
-        SELECT time, temp, cputemp, lux
-        FROM "room_temp" 
-        WHERE time > now() - interval ${config.interval}
-          AND ("temp" IS NOT NULL OR "cputemp" IS NOT NULL OR "lux" IS NOT NULL)
-        ORDER BY time DESC
-        LIMIT 100
-      `
-      : `
+    // 统一使用聚合方案，确保不同区间的数据粒度不同
+    const sql = `
         SELECT 
           date_bin(interval ${config.bin}, time, '1970-01-01T00:00:00Z'::timestamp) AS time, 
           ROUND(AVG(temp)::numeric, 1) as temp, 
@@ -42,6 +32,7 @@ export async function GET(request: NextRequest) {
           AND ("temp" IS NOT NULL OR "cputemp" IS NOT NULL OR "lux" IS NOT NULL)
         GROUP BY 1
         ORDER BY time DESC
+        LIMIT 60
       `;
 
     const queryResult = await influxClient.query(sql);
