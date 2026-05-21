@@ -10,13 +10,13 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
-# 1. 声明这些变量是构建期参数（ARG）
-ARG NEXT_PUBLIC_MQTT_HOST
+# 1. 声明这些变量是构建期参数（ARG）例如：ws://your_mqtt_broker_host:port/mqtt
+ARG NEXT_PUBLIC_MQTT_HOST 
 ARG NEXT_PUBLIC_MQTT_USER
 ARG NEXT_PUBLIC_MQTT_PASS
 # 禁用 Next.js 遥测数据收集
 ENV NEXT_TELEMETRY_DISABLED=1
-ENV INFLUX_URL=http://influxdb3-core:8181
+ENV INFLUX_URL=http://your_influxdb_host:8181
 ENV INFLUX_TOKEN=your_influxdb_token_here
 ENV INFLUX_DATABASE=your_influxdb_database_here
 ENV NEXT_PUBLIC_MQTT_HOST=$NEXT_PUBLIC_MQTT_HOST

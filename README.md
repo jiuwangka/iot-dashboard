@@ -1,4 +1,4 @@
-﻿# 🌍 物联网仪表盘 (IoT Dashboard)
+﻿# 🌍 物联网仪表盘 (IoT Dashboard)[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 > 室内环境实时监控系统 (Indoor Environment Real-time Monitoring System)
 
@@ -42,6 +42,7 @@
 ## 🚀 快速开始 (Getting Started)
 
 ### 1. 环境准备
+
 确保您的开发环境已安装 [Node.js](https://nodejs.org/en/) (建议 v18+)，并准备好可用的 **MQTT Broker** (如 EMQX) 和 **InfluxDB** 服务。
 
 ### 2. 安装依赖
@@ -60,13 +61,12 @@ pnpm install
 
 ```env
 # ====== InfluxDB 配置 ======
-INFLUXDB_URL=http://localhost:8086
+INFLUXDB_URL=you_influxdb_url
 INFLUXDB_TOKEN=your_influxdb_token
-INFLUXDB_ORG=your_org_name
-INFLUXDB_BUCKET=your_bucket_name
+INFLUX_DATABASE=your_database_name
 
 # ====== MQTT 配置 (根据 API 后端和 useMqtt 的要求) ======
-NEXT_PUBLIC_MQTT_URL=ws://localhost:8083/mqtt
+NEXT_PUBLIC_MQTT_URL=ws://you_url/mqtt
 MQTT_USERNAME=your_mqtt_username
 MQTT_PASSWORD=your_mqtt_password
 ```
@@ -77,7 +77,7 @@ MQTT_PASSWORD=your_mqtt_password
 npm run dev
 ```
 
-启动成功后，浏览器访问 [http://localhost:3000/dashboard](http://localhost:3000/dashboard) 即可进入物联网仪表盘面板。
+启动成功后，浏览器访问 [http://localhost:3000](http://localhost:3000/dashboard)即可进入物联网仪表盘面板。
 
 ## 📄 协议 (License)
 
