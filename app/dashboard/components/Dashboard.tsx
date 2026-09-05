@@ -11,6 +11,7 @@ import { locales, Lang } from "../locales";
 export interface SensorData {
   time: string;
   temperature: number;
+  humidity?: number;
   cputemp: number;
   lux: number;
   beep?: boolean;

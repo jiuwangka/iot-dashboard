@@ -20,16 +20,19 @@ export async function GET(request: NextRequest) {
 
     const config = rangeConfig[range] || rangeConfig["24h"];
 
+    const tableName = process.env.INFLUX_TABLE || "room_temp";
+
     // 统一使用聚合方案，确保不同区间的数据粒度不同
     const sql = `
         SELECT 
           date_bin(interval ${config.bin}, time, '1970-01-01T00:00:00Z'::timestamp) AS time, 
-          ROUND(AVG(temp)::numeric, 1) as temp, 
+          ROUND(AVG(temperature)::numeric, 1) as temperature, 
+          ROUND(AVG(humidity)::numeric, 1) as humidity, 
           ROUND(AVG(cputemp)::numeric, 1) as cputemp, 
           ROUND(AVG(lux)::numeric, 1) as lux
-        FROM "room_temp" 
+        FROM "${tableName}" 
         WHERE time > now() - interval ${config.interval}
-          AND ("temp" IS NOT NULL OR "cputemp" IS NOT NULL OR "lux" IS NOT NULL)
+          AND ("temperature" IS NOT NULL OR "humidity" IS NOT NULL OR "cputemp" IS NOT NULL OR "lux" IS NOT NULL)
         GROUP BY 1
         ORDER BY time DESC
         LIMIT 60
@@ -43,7 +46,8 @@ export async function GET(request: NextRequest) {
       data.push({
         // 将毫秒时间戳转换为北京时间字符串
         time: new Date(row.time).toLocaleString("zh-CN", { hour12: false }),
-        temperature: row.temp ?? 0,
+        temperature: row.temperature ?? row.temp ?? 0,
+        humidity: row.humidity ?? 0,
         cputemp: row.cputemp ?? 0,
         lux: row.lux ?? 0,
         beep: row.beep ?? false,
@@ -59,12 +63,19 @@ export async function GET(request: NextRequest) {
       { status: 200 },
     );
   } catch (error: unknown) {
+    const errorMsg = error instanceof Error ? error.message : String(error);
+    // 如果数据表暂未创建，返回空数据而非 500 报错
+    if (errorMsg.includes("not found") || errorMsg.includes("table")) {
+      console.warn("InfluxDB table not found yet, returning empty data:", errorMsg);
+      return NextResponse.json({ success: true, data: [] }, { status: 200 });
+    }
+
     console.error("Error fetching data from InfluxDB:", error);
     return NextResponse.json(
       {
         success: false,
         message: "Failed to fetch sensor data",
-        error: error instanceof Error ? error.message : String(error),
+        error: errorMsg,
       },
       { status: 500 },
     );

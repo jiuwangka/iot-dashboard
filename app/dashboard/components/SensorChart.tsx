@@ -19,13 +19,18 @@ export default function SensorChart({ data, t }: SensorChartProps) {
         textStyle: { color: "#e5e7eb" },
       },
       legend: {
-        data: [t.roomTemp + " (°C)", t.cpuTemp + " (°C)", t.lux + " (Lux)"],
+        data: [
+          t.roomTemp + " (°C)",
+          t.humidity + " (%RH)",
+          t.cpuTemp + " (°C)",
+          t.lux + " (Lux)",
+        ],
         top: 0,
         textStyle: { color: "#9ca3af" },
       },
       grid: {
         left: "3%",
-        right: "4%",
+        right: "9%",
         bottom: "3%",
         containLabel: true,
       },
@@ -42,10 +47,9 @@ export default function SensorChart({ data, t }: SensorChartProps) {
       yAxis: [
         {
           type: "value",
-          name: "温度",
-          nameTextStyle: { color: "#ef4444" },
+          name: "°C",
+          nameTextStyle: { color: "#ef4444", fontWeight: "bold" },
           position: "left",
-          alignTicks: true,
           axisLine: { show: true, lineStyle: { color: "#ef4444" } },
           axisLabel: { color: "#ef4444", formatter: "{value} °C" },
           splitLine: {
@@ -54,12 +58,31 @@ export default function SensorChart({ data, t }: SensorChartProps) {
         },
         {
           type: "value",
-          name: "光照",
-          nameTextStyle: { color: "#eab308" },
+          name: "%RH",
+          min: 0,
+          max: 100,
+          interval: 25,
+          nameTextStyle: { color: "#22d3ee", fontWeight: "bold" },
           position: "right",
-          alignTicks: true,
+          axisLine: { show: true, lineStyle: { color: "#22d3ee" } },
+          axisLabel: {
+            color: "#22d3ee",
+            formatter: (val: number) => `${Math.round(val)}%`,
+          },
+          splitLine: { show: false },
+        },
+        {
+          type: "value",
+          name: "Lux",
+          min: 0,
+          nameTextStyle: { color: "#eab308", fontWeight: "bold" },
+          position: "right",
+          offset: 58,
           axisLine: { show: true, lineStyle: { color: "#eab308" } },
-          axisLabel: { color: "#eab308", formatter: "{value} lux" },
+          axisLabel: {
+            color: "#eab308",
+            formatter: (val: number) => `${Math.round(val)} lx`,
+          },
           splitLine: { show: false },
         },
       ],
@@ -78,12 +101,33 @@ export default function SensorChart({ data, t }: SensorChartProps) {
               x2: 0,
               y2: 1,
               colorStops: [
-                { offset: 0, color: "rgba(239, 68, 68, 0.3)" },
+                { offset: 0, color: "rgba(239, 68, 68, 0.25)" },
                 { offset: 1, color: "rgba(239, 68, 68, 0.0)" },
               ],
             },
           },
           data: data.map((d) => [new Date(d.time).getTime(), d.temperature]),
+        },
+        {
+          name: t.humidity + " (%RH)",
+          type: "line",
+          smooth: true,
+          yAxisIndex: 1,
+          itemStyle: { color: "#22d3ee" },
+          areaStyle: {
+            color: {
+              type: "linear",
+              x: 0,
+              y: 0,
+              x2: 0,
+              y2: 1,
+              colorStops: [
+                { offset: 0, color: "rgba(34, 211, 238, 0.25)" },
+                { offset: 1, color: "rgba(34, 211, 238, 0.0)" },
+              ],
+            },
+          },
+          data: data.map((d) => [new Date(d.time).getTime(), d.humidity ?? 0]),
         },
         {
           name: t.cpuTemp + " (°C)",
@@ -99,7 +143,7 @@ export default function SensorChart({ data, t }: SensorChartProps) {
               x2: 0,
               y2: 1,
               colorStops: [
-                { offset: 0, color: "rgba(249, 115, 22, 0.3)" },
+                { offset: 0, color: "rgba(249, 115, 22, 0.25)" },
                 { offset: 1, color: "rgba(249, 115, 22, 0.0)" },
               ],
             },
@@ -110,7 +154,7 @@ export default function SensorChart({ data, t }: SensorChartProps) {
           name: t.lux + " (Lux)",
           type: "line",
           smooth: true,
-          yAxisIndex: 1,
+          yAxisIndex: 2,
           itemStyle: { color: "#eab308" },
           areaStyle: {
             color: {
@@ -120,7 +164,7 @@ export default function SensorChart({ data, t }: SensorChartProps) {
               x2: 0,
               y2: 1,
               colorStops: [
-                { offset: 0, color: "rgba(234, 179, 8, 0.3)" },
+                { offset: 0, color: "rgba(234, 179, 8, 0.25)" },
                 { offset: 1, color: "rgba(234, 179, 8, 0.0)" },
               ],
             },

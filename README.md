@@ -1,4 +1,4 @@
-﻿# 🌍 物联网仪表盘 (IoT Dashboard)[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+# 🌍 物联网仪表盘 (IoT Dashboard)[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 > 室内环境实时监控系统 (Indoor Environment Real-time Monitoring System)
 
@@ -60,18 +60,45 @@ pnpm install
 在项目根目录复制或创建 `.env.local` 文件，补全您的后端与数据库访问凭证组合：
 
 ```env
-# ====== InfluxDB 配置 ======
-INFLUXDB_URL=you_influxdb_url
-INFLUXDB_TOKEN=your_influxdb_token
-INFLUX_DATABASE=your_database_name
+# ====== InfluxDB 时序数据库配置 ======
+INFLUX_URL=http://your_influxdb_host:8181
+INFLUX_TOKEN=your_influxdb_token
+INFLUX_DATABASE=iot_data
 
-# ====== MQTT 配置 (根据 API 后端和 useMqtt 的要求) ======
-NEXT_PUBLIC_MQTT_URL=ws://you_url/mqtt
-MQTT_USERNAME=your_mqtt_username
-MQTT_PASSWORD=your_mqtt_password
+# ====== 前端 MQTT 客户端配置 (WebSocket，仅需只读订阅权限) ======
+NEXT_PUBLIC_MQTT_HOST=wss://your_mqtt_broker:8084/mqtt
+NEXT_PUBLIC_MQTT_USER=emqx_test
+NEXT_PUBLIC_MQTT_PASS=emqx_test
+
+# ====== 服务端 MQTT 配置 (可选，用于 /api/control 下发控制) ======
+# 若不填写，默认使用 NEXT_PUBLIC_MQTT_*；建议配置具有 publish 权限的独立账号
+MQTT_SERVER_USER=api_server
+MQTT_SERVER_PASS=your_server_password
 ```
 
-### 4. 启动开发服务器
+> 🔐 **安全建议与 ACL 规则**：请查阅 [EMQX_ACL.md](EMQX_ACL.md) 查看如何针对前端账号配置只读规则（订阅 `device/esp32s3/data`，禁止发布 `device/esp32s3/control`）。
+
+### 4. InfluxDB 时序数据库与表结构规范 (重要 ⚠️)
+
+为了使「历史时序数据查询」正常出图，请确保 InfluxDB 中已创建或通过数据采集服务（如 EMQX 规则引擎 / Telegraf）写入了对应的数据表：
+
+- **目标数据库 (Database)**：由环境变量 `INFLUX_DATABASE` 指定（默认为 `iot_data`）。
+- **传感器数据表 (Measurement)**：**`room_temp`**（支持通过环境变量 `INFLUX_TABLE` 自定义）。
+- **字段规范 (Fields)**：
+  | 字段名 (Field) | 类型 (Type) | 单位 / 说明 |
+  | :--- | :--- | :--- |
+  | `temperature` | Float / Double | 室内环境温度 (°C) |
+  | `cputemp` | Float / Double | CPU 芯片温度 (°C) |
+  | `lux` | Float / Double | 光照强度 (Lux) |
+  | `beep` | Boolean | 蜂鸣器状态 (可选) |
+  | `led` | Boolean | LED 指示灯状态 (可选) |
+  | `time` | Timestamp | 时间戳 (UTC 时间戳) |
+
+> 📌 **说明**：
+> 1. InfluxDB (v3 IOx 引擎) 会在**第一条数据写入时自动建表与确定字段类型**。在尚未写入任何数据时，系统会自动优雅返回空数组，避免页面崩溃。
+> 2. 控制指令审计表为 `web_control_led`，下发 LED 控制指令时会自动由服务端记录。
+
+### 5. 启动开发服务器
 
 ```bash
 npm run dev

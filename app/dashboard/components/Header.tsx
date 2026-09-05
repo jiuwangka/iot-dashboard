@@ -1,4 +1,4 @@
-﻿import { Lang } from "../locales";
+import { Lang } from "../locales";
 import { SensorData } from "./Dashboard";
 
 interface HeaderProps {
@@ -71,20 +71,6 @@ export default function Header({
             </div>
           </div>
 
-          {/* BEEP Status */}
-          <div className="flex items-center gap-2 bg-[#1a1a24] border border-white/5 px-3 py-1.5 rounded-full shadow-inner">
-            <span className="text-[11px] text-gray-500 uppercase font-mono">
-              {t.beepStatus}
-            </span>
-            <div className="flex items-center gap-1.5">
-              <div
-                className={`h-1.5 w-1.5 rounded-full ${latestData?.beep ? "bg-orange-400 shadow-[0_0_8px_rgba(251,146,60,0.8)]" : "bg-gray-700"}`}
-              ></div>
-              <span className="text-xs font-semibold text-gray-300">
-                {latestData?.beep ? t.active : t.standby}
-              </span>
-            </div>
-          </div>
 
           {/* Language Toggle */}
           <div className="relative group ml-2">

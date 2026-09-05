@@ -31,11 +31,11 @@ export default function useMqtt(onMessage?: (data: SensorData) => void) {
     mqttClient.on("connect", () => {
       console.log("MQTT 已连接");
       setClient(mqttClient);
-      mqttClient.subscribe("device/stm32/data", { qos: 0 });
+      mqttClient.subscribe("device/esp32s3/data", { qos: 0 });
     });
 
     mqttClient.on("message", (topic, message) => {
-      if (topic === "device/stm32/data") {
+      if (topic === "device/esp32s3/data") {
         try {
           const data = JSON.parse(message.toString());
 
@@ -46,6 +46,10 @@ export default function useMqtt(onMessage?: (data: SensorData) => void) {
               typeof data.temperature === "number"
                 ? data.temperature
                 : Number(data.temperature) || 0,
+            humidity:
+              typeof data.humidity === "number"
+                ? data.humidity
+                : Number(data.humidity) || 0,
             cputemp:
               typeof data.cputemp === "number"
                 ? data.cputemp
